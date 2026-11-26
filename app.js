@@ -1,19 +1,98 @@
 /**
  * ══════════════════════════════════════════════════════════════════
  * APPLICATION: Bhavya's AI Audio Lab (app.js)
- * SUBSYSTEM: WebAudio DSP Synthesizer & 3D Frequency Sphere Engine
- * 
- * CORE CAPABILITIES:
- * 1. Modular WebAudio DSP Signal Chain: Real-time BiquadFilter (lowpass/highpass),
- *    feedback delay network, stereo panner, and master gain stage.
- * 2. 3D Reactive Audio Sphere (Three.js): Frequency-reactive Icosahedron mesh
- *    and particle orbit responding to FFT frequency bins in real time.
- * 3. Procedural Neural Soundscapes: Algorithmic generators for Cyberpunk Drone,
- *    Binaural Focus Alpha waves, Quantum Pulse, and Deep Space Ambience.
- * 4. In-Browser Lossless Media Recorder: Captures generated audio directly
- *    to high-fidelity WebM/WAV audio files for export.
+ * ARCHITECTURE: Bhavya's Multi-Agent Ecosystem Standard
+ *
+ * 📋 MASTER TABLE OF CONTENTS:
+ * 📍 [SECTION 1] - DOM ELEMENT BINDINGS & AUDIO LAB CONFIGURATION
+ *    👉 DOM controls, frequency visualizer canvas, and synthesizer presets
+ *
+ * 📍 [SECTION 2] - WEBAUDIO DSP SIGNAL CHAIN & SYNTHESIZER
+ *    👉 BiquadFilter network, feedback delay, stereo panner, and master gain stage
+ *
+ * 📍 [SECTION 3] - 3D REACTIVE AUDIO SPHERE (THREE.JS)
+ *    👉 Frequency-reactive icosahedron mesh and particle orbit responding to FFT
+ *
+ * 📍 [SECTION 4] - GLOBAL ECOSYSTEM KEY BRIDGE & SPEECH RECOGNITION
+ *    👉 Whisper API streaming and Web Speech fallback transcription bridge
+ *
+ * 📍 [SECTION 5] - AI AUDIO TRANSCRIPTION & SOUND FX GENERATOR
+ *    👉 Audio prompt synthesis, text-to-speech engine, and export pipeline
+ *
+ * 📍 [SECTION 6] - UI EVENT LISTENERS, SHORTCUTS & PLAYBACK CONTROLS
+ *    👉 Keyboard hotkeys, recording toggles, audio draft auto-save, and mixer controls
+ *
  * ══════════════════════════════════════════════════════════════════
  */
+
+
+// ══════════════════════════════════════════════════════════════════
+// UNIVERSAL ECOSYSTEM KEY BRIDGE (Pillar 1: Single Source of Truth)
+// Resolves API keys across all 24 apps seamlessly from localStorage
+// ══════════════════════════════════════════════════════════════════
+function getGlobalApiKey(provider) {
+  if (!provider) return '';
+  const p = provider.toLowerCase().trim();
+  const direct = localStorage.getItem('bhavya_global_' + p + '_key');
+  if (direct) return direct;
+  if (p === 'gemini' || p === 'google') {
+    return localStorage.getItem('bhavya_ai_gemini_key') || localStorage.getItem('bhavya_gemini_key') || localStorage.getItem('tutor_gemini_key') || '';
+  }
+  if (p === 'groq') {
+    return localStorage.getItem('bhavya_ai_groq_key') || localStorage.getItem('bhavya_groq_key') || localStorage.getItem('tutor_groq_key') || '';
+  }
+  if (p === 'openrouter') {
+    return localStorage.getItem('bhavya_ai_openrouter_key') || localStorage.getItem('bhavya_openrouter_key') || localStorage.getItem('tutor_openrouter_key') || '';
+  }
+  if (p === 'openai') {
+    return localStorage.getItem('bhavya_ai_openai_key') || localStorage.getItem('bhavya_openai_key') || localStorage.getItem('tutor_openai_key') || '';
+  }
+  if (p === 'anthropic') {
+    return localStorage.getItem('bhavya_ai_anthropic_key') || localStorage.getItem('tutor_anthropic_key') || '';
+  }
+  return localStorage.getItem('tutor_' + p + '_key') || '';
+}
+
+
+// ══════════════════════════════════════════════════════════════════
+// UNIVERSAL PRODUCTIVITY SHORTCUTS & SESSION PRESERVATION
+// Features: Ctrl+Enter (Execute), Esc (Stop/Dismiss), Draft Auto-Save
+// ══════════════════════════════════════════════════════════════════
+(function initEcosystemProductivity() {
+  if (typeof window === 'undefined') return;
+  window.addEventListener('DOMContentLoaded', () => {
+    // 1. Auto-Draft Restore & Persistence
+    const draftKey = 'bhavya_draft_audio_lab';
+    const inputEl = document.getElementById('audioPromptInput') || document.querySelector('textarea, input[type="text"]');
+    if (inputEl) {
+      const savedDraft = localStorage.getItem(draftKey);
+      if (savedDraft && !inputEl.value) {
+        inputEl.value = savedDraft;
+      }
+      inputEl.addEventListener('input', () => {
+        localStorage.setItem(draftKey, inputEl.value);
+      });
+    }
+
+    // 2. Universal Keyboard Shortcuts
+    window.addEventListener('keydown', (e) => {
+      // Ctrl+Enter or Cmd+Enter to execute primary action
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        const btn = document.getElementById('btnGenerateAudio') || document.querySelector('.btn-primary, button[type="submit"]');
+        if (btn && !btn.disabled) {
+          e.preventDefault();
+          btn.click();
+        }
+      }
+      // Escape to close active modals
+      if (e.key === 'Escape') {
+        const closeBtn = document.querySelector('.modal.active .close, .modal-close, [data-dismiss="modal"]');
+        if (closeBtn) closeBtn.click();
+      }
+    });
+  });
+})();
+
 
 (function() {
   // 1. WebAudio Context & Graph
