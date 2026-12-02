@@ -732,7 +732,7 @@ async function startAITranscription() {
         }]
       };
 
-      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`, {
+      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body)
       });
@@ -1015,7 +1015,7 @@ async function generateAIProgression() {
 
   try {
     const prompt = 'Generate a 4-chord progression for cinematic synthwave music. Return strictly valid JSON array with 4 objects, each having "name" (e.g. "Am9") and "notes" array containing 3-4 scientific pitch notes from octaves 3 and 4 like ["A3","C4","E4","G4"]. Do not wrap in markdown quotes.';
-    const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`, {
+    const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
